@@ -326,12 +326,15 @@ export const v02Chrome: Record<AppLanguage, {
   storageVersionLabel: string;
   demoEngineLabel: string;
   demoUnavailable: string;
+  demoDescription: string;
   noNetworkLabel: string;
   preferencesEyebrow: string;
   settingsDescription: string;
   localDataEyebrow: string;
   localDataTitle: string;
   localDataCopy: string;
+  roomPrivacyTitle: string;
+  roomPrivacyCopy: string;
   meetingRecordLabel: string;
   committeeProfileLabel: string;
   guidedModeDescription: string;
@@ -380,12 +383,15 @@ export const v02Chrome: Record<AppLanguage, {
     storageVersionLabel: 'V0.2 · browser storage',
     demoEngineLabel: 'DEMO ENGINE · LOCAL',
     demoUnavailable: 'Live AI is not configured in this prototype.',
-    noNetworkLabel: 'NO NETWORK',
+    noNetworkLabel: 'NO APP NETWORK CALLS',
+    demoDescription: 'Committee output is deterministic. DecisionBoard makes no model or API calls.',
     preferencesEyebrow: 'PREFERENCES',
     settingsDescription: 'Shape the room to fit how you think. Changes are saved on this device.',
     localDataEyebrow: 'LOCAL DATA',
     localDataTitle: 'Your rooms live here.',
-    localDataCopy: "DecisionBoard stores meetings, reports, and preferences in this browser's local storage. Nothing is sent to a server.",
+    localDataCopy: "DecisionBoard stores meetings, reports, and preferences in this browser's local storage and sends none to its server. Optional speech recognition may use your browser's provider.",
+    roomPrivacyTitle: 'Local by default',
+    roomPrivacyCopy: 'The app makes no model calls; browser speech may use its provider.',
     meetingRecordLabel: 'meeting records',
     committeeProfileLabel: 'committee profiles',
     guidedModeDescription: 'Step-by-step stages with clear transitions.',
@@ -434,12 +440,15 @@ export const v02Chrome: Record<AppLanguage, {
     storageVersionLabel: 'V0.2 · 浏览器存储',
     demoEngineLabel: '本地模拟引擎',
     demoUnavailable: '此原型未启用实时 AI。',
-    noNetworkLabel: '不连接网络',
+    noNetworkLabel: '应用不发送网络请求',
+    demoDescription: '委员会内容由确定性模拟生成。DecisionBoard 不调用模型或 API。',
     preferencesEyebrow: '偏好设置',
     settingsDescription: '按你的习惯调整讨论室。更改会保存在此设备上。',
     localDataEyebrow: '本地数据',
     localDataTitle: '你的讨论记录保存在这里。',
-    localDataCopy: 'DecisionBoard 会将会议、报告和偏好保存在此浏览器的本地存储中，不会发送到服务器。',
+    localDataCopy: 'DecisionBoard 会将会议、报告和偏好保存在此浏览器的本地存储中，不会发送到其服务器。可选语音识别可能会使用浏览器的识别服务。',
+    roomPrivacyTitle: '默认仅本地',
+    roomPrivacyCopy: '应用不调用模型；浏览器语音识别可能使用其识别服务。',
     meetingRecordLabel: '条会议记录',
     committeeProfileLabel: '个委员会成员资料',
     guidedModeDescription: '分阶段进行，并清楚展示每个转场。',
@@ -488,12 +497,15 @@ export const v02Chrome: Record<AppLanguage, {
     storageVersionLabel: 'V0.2 · 瀏覽器儲存',
     demoEngineLabel: '本機模擬引擎',
     demoUnavailable: '此原型未啟用即時 AI。',
-    noNetworkLabel: '不連線網路',
+    noNetworkLabel: '應用程式不傳送網路請求',
+    demoDescription: '委員會內容由確定性模擬產生。DecisionBoard 不呼叫模型或 API。',
     preferencesEyebrow: '偏好設定',
     settingsDescription: '依照你的習慣調整討論室。變更會儲存在此裝置上。',
     localDataEyebrow: '本機資料',
     localDataTitle: '你的討論記錄儲存在這裡。',
-    localDataCopy: 'DecisionBoard 會將會議、報告和偏好儲存在此瀏覽器的本機儲存空間，不會傳送到伺服器。',
+    localDataCopy: 'DecisionBoard 會將會議、報告和偏好儲存在此瀏覽器的本機儲存空間，不會傳送到其伺服器。選用語音辨識可能會使用瀏覽器的辨識服務。',
+    roomPrivacyTitle: '預設僅本機',
+    roomPrivacyCopy: '應用程式不呼叫模型；瀏覽器語音辨識可能使用其辨識服務。',
     meetingRecordLabel: '筆會議記錄',
     committeeProfileLabel: '位委員會成員資料',
     guidedModeDescription: '分階段進行，並清楚顯示每個轉場。',

@@ -165,7 +165,7 @@ function PageHead({eyebrow,title,copy,action}:{eyebrow?:string;title:string;copy
 function Button({children,onClick,variant='primary',icon,disabled=false,type='button',testId}:{children:React.ReactNode;onClick?:()=>void;variant?:'primary'|'secondary'|'quiet'|'danger';icon?:React.ReactNode;disabled?:boolean;type?:'button'|'submit';testId?:string}) {
   return <button type={type} disabled={disabled} onClick={onClick} className={`button button-${variant}`} data-testid={testId}>{icon}{children}</button>;
 }
-function DemoNotice({t,chrome}:{t:typeof labels.en;chrome:typeof v02Chrome.en}) { return <div className="demo-notice"><span className="demo-seal"><ShieldCheck size={16}/></span><div><b>{t.demo}</b><p>{t.demoCopy} {chrome.demoUnavailable}</p></div><span className="demo-lock">{chrome.noNetworkLabel}</span></div>; }
+function DemoNotice({t,chrome}:{t:typeof labels.en;chrome:typeof v02Chrome.en}) { return <div className="demo-notice"><span className="demo-seal"><ShieldCheck size={16}/></span><div><b>{t.demo}</b><p>{chrome.demoDescription} {chrome.demoUnavailable}</p></div><span className="demo-lock">{chrome.noNetworkLabel}</span></div>; }
 
 function JustTalkRoute({copy,language,outputLanguage,recognitionLocale,localeOptions,initialTranscript,onLocaleChange,onTranscriptChange,onOrganize}:{
   copy:ReturnType<typeof justTalkCopy>;
@@ -392,7 +392,44 @@ function MeetingRoom({meeting,t,preferences,update,chrome}:{meeting?:Meeting;t:t
       {meeting.interventions.length>0&&<div className="interventions"><div className="eyebrow">YOUR INTERVENTIONS</div>{meeting.interventions.map(v=><div className="intervention-item" key={v.id}><MessageSquareText size={15}/><p>{v.content}</p><small>{v.targetAgentId?meeting.committee.find(a=>a.id===v.targetAgentId)?.name:'Whole room'}</small></div>)}</div>}
       {done&&<div className="complete-callout"><Check size={18}/><div><b>Discussion complete. The decision is still yours.</b><p>Review the synthesis, uncertainty, minority opinion, and next steps before making your call.</p></div><Link href={`/report/${meeting.id}`} className="text-link">{t.report}<ArrowRight size={15}/></Link></div>}
       {!done&&meeting.rounds.length>0&&<div className="room-footer-actions"><p>{meeting.status==='paused'?'Room paused. Resume when you are ready.':'Continue when you are ready; no stage runs on its own.'}</p><Button disabled={meeting.status==='paused'} onClick={advance} icon={<ArrowRight size={15}/>}>{index>=3?t.end:t.advance}</Button></div>}
-      </section><aside className="room-aside"><div className="aside-panel"><div className="aside-panel-head"><span className="aside-icon"><Users size={16}/></span><div><b>In this room</b><small>{meeting.committee.filter(a=>a.enabled).length} active voices</small></div></div>{meeting.committee.filter(a=>a.enabled).sort((a,b)=>a.order-b.order).map((a,i)=><div className="room-member" key={a.id}><span className={`member-dot member-${i%6}`}>{a.name.split(' ').map(x=>x[0]).join('')}</span><span><b>{a.name}</b><small>{localizeAgentRole(a.id,a.role,preferences.language,meeting.templateId)}{a.id==='moderator'?' · no vote':''}</small></span>{meeting.votes.some(v=>v.agentId===a.id)&&<Check size={13} className="voted-check"/>}</div>)}</div>{meeting.votes.length>0&&<div className="aside-panel"><div className="eyebrow">LIVE VOTE</div>{meeting.options.map(o=><div className="live-vote-row" key={o.id}><span>{o.label}</span><b>{meeting.votes.filter(v=>v.selectedOptionId===o.id).length}</b></div>)}<div className="live-vote-row"><span>Abstain</span><b>{meeting.votes.filter(v=>v.stance==='abstain').length}</b></div></div>}<div className="aside-panel context-panel"><div className="eyebrow">DECISION BRIEF</div><p>{meeting.background||'No additional background provided.'}</p>{meeting.objectives.length>0&&<><b>Objectives</b><div className="brief-chips">{meeting.objectives.map(x=><span key={x}>{x}</span>)}</div></>}{meeting.constraints.length>0&&<><b>Constraints</b><div className="brief-chips">{meeting.constraints.map(x=><span key={x}>{x}</span>)}</div></>}{!done&&<div className="add-option-form"><label htmlFor="new-option">Add an option</label><div><input id="new-option" value={newOption} onChange={e=>setNewOption(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();addOption()}}} placeholder="A new path to consider"/><button disabled={!newOption.trim()} onClick={addOption} aria-label="Add option"><Plus size={15}/></button></div></div>}</div><div className="intervention-panel"><div className="eyebrow">{t.intervention}</div><p>Steer the conversation. Your note is saved with the meeting and passed to later stages.</p><select value={target} onChange={e=>setTarget(e.target.value)}><option value="all">Address whole room</option>{meeting.committee.filter(a=>a.enabled&&a.id!=='moderator').map(a=><option value={a.id} key={a.id}>{a.name} · {localizeAgentRole(a.id,a.role,preferences.language,meeting.templateId)}</option>)}</select><div className="intervention-voice"><button type="button" data-testid="button-meeting-microphone" aria-label={speechState==='listening'?chrome.meetingMicStop:chrome.meetingMicStart} disabled={!voice.supported||done} onClick={()=>speechState==='listening'?voice.stop():voice.start()}><Mic size={15}/>{speechState==='listening'?chrome.meetingMicStop:chrome.meetingMicStart}</button><span role="status" aria-live="polite" data-testid="status-meeting-speech">{!voice.supported?chrome.meetingMicUnsupported:speechState==='listening'?chrome.meetingMicListening:chrome.meetingMicReady}</span></div><textarea data-testid="input-meeting-intervention" value={intervention} onChange={e=>voice.setTranscript(e.target.value)} placeholder={t.interventionPlaceholder} rows={3}/><Button testId="button-send-intervention" disabled={!intervention.trim()||done} onClick={addIntervention} variant="secondary" icon={<MessageSquareText size={14}/>}>{t.send}</Button></div><div className="private-note"><ShieldCheck size={15}/><span>Private to this browser<br/><b>Local simulation · no network</b></span></div></aside></div></div>;
+       </section>
+       <aside className="room-aside">
+         <div className="aside-panel">
+           <div className="aside-panel-head"><span className="aside-icon"><Users size={16}/></span><div><b>In this room</b><small>{meeting.committee.filter(agent=>agent.enabled).length} active voices</small></div></div>
+           {meeting.committee.filter(agent=>agent.enabled).sort((left,right)=>left.order-right.order).map((agent,index)=>(
+             <div className="room-member" key={agent.id}>
+               <span className={`member-dot member-${index%6}`}>{agent.name.split(' ').map(part=>part[0]).join('')}</span>
+               <span><b>{agent.name}</b><small>{localizeAgentRole(agent.id,agent.role,preferences.language,meeting.templateId)}{agent.id==='moderator'?' · no vote':''}</small></span>
+               {meeting.votes.some(vote=>vote.agentId===agent.id)&&<Check size={13} className="voted-check"/>}
+             </div>
+           ))}
+         </div>
+         {meeting.votes.length>0&&<div className="aside-panel">
+           <div className="eyebrow">LIVE VOTE</div>
+           {meeting.options.map(option=><div className="live-vote-row" key={option.id}><span>{option.label}</span><b>{meeting.votes.filter(vote=>vote.selectedOptionId===option.id).length}</b></div>)}
+           <div className="live-vote-row"><span>Abstain</span><b>{meeting.votes.filter(vote=>vote.stance==='abstain').length}</b></div>
+         </div>}
+         <div className="aside-panel context-panel">
+           <div className="eyebrow">DECISION BRIEF</div>
+           <p>{meeting.background||'No additional background provided.'}</p>
+           {meeting.objectives.length>0&&<><b>Objectives</b><div className="brief-chips">{meeting.objectives.map(item=><span key={item}>{item}</span>)}</div></>}
+           {meeting.constraints.length>0&&<><b>Constraints</b><div className="brief-chips">{meeting.constraints.map(item=><span key={item}>{item}</span>)}</div></>}
+           {!done&&<div className="add-option-form"><label htmlFor="new-option">Add an option</label><div><input id="new-option" value={newOption} onChange={event=>setNewOption(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();addOption();}}} placeholder="A new path to consider"/><button disabled={!newOption.trim()} onClick={addOption} aria-label="Add option"><Plus size={15}/></button></div></div>}
+         </div>
+         <div className="intervention-panel">
+           <div className="eyebrow">{t.intervention}</div>
+           <p>Steer the conversation. Your note is saved with the meeting and passed to later stages.</p>
+           <select value={target} onChange={event=>setTarget(event.target.value)}><option value="all">Address whole room</option>{meeting.committee.filter(agent=>agent.enabled&&agent.id!=='moderator').map(agent=><option value={agent.id} key={agent.id}>{agent.name} · {localizeAgentRole(agent.id,agent.role,preferences.language,meeting.templateId)}</option>)}</select>
+           <div className="intervention-voice">
+             <button type="button" data-testid="button-meeting-microphone" aria-label={speechState==='listening'||speechState==='processing'?chrome.meetingMicStop:chrome.meetingMicStart} disabled={!voice.supported||done||speechState==='processing'} onClick={()=>speechState==='listening'?voice.stop():voice.start()}><Mic size={15}/>{speechState==='listening'?chrome.meetingMicStop:speechState==='processing'?chrome.meetingMicProcessing:chrome.meetingMicStart}</button>
+             <span role="status" aria-live="polite" data-testid="status-meeting-speech">{!voice.supported?chrome.meetingMicUnsupported:speechState==='listening'?chrome.meetingMicListening:speechState==='processing'?chrome.meetingMicProcessing:chrome.meetingMicReady}</span>
+           </div>
+           <textarea data-testid="input-meeting-intervention" value={intervention} onChange={event=>voice.setTranscript(event.target.value)} placeholder={t.interventionPlaceholder} rows={3}/>
+           <Button testId="button-send-intervention" disabled={!intervention.trim()||done} onClick={addIntervention} variant="secondary" icon={<MessageSquareText size={14}/>}>{t.send}</Button>
+         </div>
+         <div className="private-note"><ShieldCheck size={15}/><span>{chrome.roomPrivacyTitle}<br/><b>{chrome.roomPrivacyCopy}</b></span></div>
+       </aside>
+     </div></div>;
 }
 
 function Report({meeting,t,language}:{meeting?:Meeting;t:typeof labels.en;language:AppLanguage}) {
