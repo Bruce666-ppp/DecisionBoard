@@ -1,7 +1,8 @@
-import type { AgentProfile, GenerationMode, Meeting, ProviderConfig } from './model';
+import type { AgentProfile, AppLanguage, DecisionBrief, GenerationMode, Meeting, ProviderConfig } from './model';
 
 export interface AgentTurnRequest {
   meeting: Meeting;
+  outputLanguage: AppLanguage;
   agent: AgentProfile;
   stage: Meeting['rounds'][number]['stage'];
   priorPublicMessages: Meeting['rounds'][number]['messages'];
@@ -25,6 +26,28 @@ export interface AIProvider {
 export interface MeetingOrchestrator {
   runStage(meeting: Meeting, stage: AgentTurnRequest['stage']): Promise<Meeting>;
 }
+
+export type ExtractionMode = 'manual' | 'local-draft' | 'live-ai';
+
+export interface IntentExtractionRequest {
+  transcript: string;
+  outputLanguage: AppLanguage;
+}
+
+export interface IntentExtractor {
+  readonly mode: ExtractionMode;
+  readonly configured: boolean;
+  extract(request: IntentExtractionRequest): Promise<DecisionBrief>;
+}
+
+/**
+ * Contract for a future secure server-side extractor. No implementation makes
+ * network requests until the user explicitly configures an approved provider.
+ */
+export const liveIntentExtractorStatus = {
+  mode: 'live-ai' as const,
+  configured: false,
+};
 
 export const liveProviderStatus: ProviderConfig = {
   providerId: 'none',
